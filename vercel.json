@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/new-dropdown", "destination": "/interior-painting", "permanent": true },
+    { "source": "/services", "destination": "/interior-painting", "permanent": true }
+  ]
+}
