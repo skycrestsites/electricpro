@@ -19,6 +19,7 @@ Or run `node build.mjs` and serve the `dist/` folder with any static server. Lin
 | Shared sections (service cards, service area + map, quote banner, mobile call bar) | `_src/partials/*.html` |
 | Page content | `_src/pages/<page>.html` |
 | Page titles, meta descriptions, social images | `pages` array in `build.mjs` |
+| Customer reviews on the home page (text, rating summary, profile links) | `_src/data/reviews.json` |
 | Business details used in structured data (phone, cities, hours, services) | constants at the top of `build.mjs` |
 | Styles and design tokens | `assets/css/styles.css` (the `:root` variables at the top) |
 | Menu, slideshows, lightbox, forms, scroll reveals | `assets/js/main.js` |
@@ -28,6 +29,7 @@ After you edit anything, run `node build.mjs`. It rebuilds the deployable site i
 Two build placeholders fill themselves in from the image folders:
 
 - `{{gallery:interior:Label}}` becomes a slideshow of every `assets/images/interior/gallery-*.webp`.
+- `{{reviews}}` becomes the home page reviews section, built from `_src/data/reviews.json`. The reviews are copied word for word from the Thumbtack and Angi profiles. To feature a new review, add it to that file; to update the totals, edit `summary`.
 - `{{portfolio}}` becomes the portfolio grid, one tile per `assets/images/portfolio/work-NNN.webp`, with a `-sm` thumbnail.
 
 To add photos, drop more numbered `.webp` files into those folders and rebuild.
@@ -76,7 +78,7 @@ The build also writes `sitemap.xml` and `robots.txt`.
   - The black "Why choose us?" section.
   - The animated blue-to-coral "Why Elite Pro?" gradient, with a pause button.
   - The "CONTACT US! ✉️" marquee.
-  - The Elfsight reviews widget, showing Thumbtack and Angi reviews.
+  - The coral reviews band. It is now built into the site instead of using the Elfsight widget.
 
 ## Fixed from the old site
 

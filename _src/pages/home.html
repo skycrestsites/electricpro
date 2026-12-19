@@ -168,15 +168,11 @@
       </div>
     </section>
 
-    <!-- Reviews (Elfsight All-in-One Reviews widget, same one as the original site) -->
+    <!-- Reviews: built from _src/data/reviews.json -->
     <section class="section section--coral reviews" id="reviews">
       <div class="container">
-        <div class="reviews-embed">
-          <div class="elfsight-app-695225b1-14d7-4d16-86db-05791fe8e4cb" data-elfsight-app-lazy></div>
-          <noscript><p class="reviews-fallback">Read our 5-star reviews on <a href="https://www.facebook.com/profile.php?id=100069504433429">Facebook</a>.</p></noscript>
-        </div>
+        {{reviews}}
       </div>
-      <script src="https://static.elfsight.com/platform/platform.js" async></script>
     </section>
 
 {{> quote-cta}}

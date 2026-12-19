@@ -211,7 +211,7 @@
 
   /* ---------------- Animated gradient pause ---------------- */
   document.querySelectorAll(".gradient-toggle").forEach(function (btn) {
-    var sec = btn.closest(".sec");
+    var sec = btn.closest(".sec--gradient");
     var set = function (paused) {
       sec.classList.toggle("is-paused", paused);
       btn.setAttribute("aria-pressed", String(paused));
@@ -219,6 +219,49 @@
     };
     if (reduceMotion) set(true);
     btn.addEventListener("click", function () { set(!sec.classList.contains("is-paused")); });
+  });
+
+  /* ---------------- Reviews carousel ---------------- */
+  document.querySelectorAll("[data-carousel]").forEach(function (wrap) {
+    var track = wrap.querySelector(".review-track");
+    var arrows = wrap.querySelectorAll(".review-arrow");
+
+    // "Read more" only on reviews that are actually clamped
+    var checkClamp = function () {
+      track.querySelectorAll(".review-card").forEach(function (card) {
+        var text = card.querySelector(".review-text p");
+        var more = card.querySelector(".review-more");
+        if (card.classList.contains("is-open")) return;
+        more.hidden = text.scrollHeight <= text.clientHeight + 2;
+      });
+    };
+    track.querySelectorAll(".review-more").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var card = btn.closest(".review-card");
+        var open = card.classList.toggle("is-open");
+        btn.textContent = open ? "Show less" : "Read more";
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    });
+
+    var update = function () {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      arrows[0].disabled = track.scrollLeft <= 2;
+      arrows[1].disabled = track.scrollLeft >= max;
+    };
+    arrows.forEach(function (a) {
+      a.addEventListener("click", function () {
+        var card = track.querySelector(".review-card");
+        var step = card ? card.getBoundingClientRect().width + 20 : track.clientWidth;
+        var per = Math.max(1, Math.floor((track.clientWidth + 20) / step));
+        track.scrollBy({ left: Number(a.getAttribute("data-dir")) * step * per, behavior: reduceMotion ? "auto" : "smooth" });
+      });
+    });
+    track.addEventListener("scroll", function () { window.requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener("resize", function () { checkClamp(); update(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkClamp);
+    checkClamp();
+    update();
   });
 
   /* ---------------- Scroll reveal ---------------- */

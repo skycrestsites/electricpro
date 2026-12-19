@@ -328,12 +328,69 @@ function portfolio() {
     .join("\n");
 }
 
+// Customer reviews, hand-picked in _src/data/reviews.json (copied from the
+// Thumbtack and Angi profiles; no third-party widget).
+function reviews() {
+  const { summary, reviews: list } = JSON.parse(read("data/reviews.json"));
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const stars = (n) => `<span class="stars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}</span>`;
+  const month = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const sources = summary.sources
+    .map((s) => {
+      const inner = `<span class="review-src review-src--${s.name.toLowerCase()}" aria-hidden="true">${s.name[0]}</span><span><strong>${s.name}</strong> ${s.rating.toFixed(1)} · ${s.count} reviews</span>`;
+      return s.url
+        ? `<a class="rating-source" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`
+        : `<span class="rating-source">${inner}</span>`;
+    })
+    .join("\n            ");
+  const cards = list
+    .map(
+      (r) => `          <li class="review-card">
+            ${stars(r.rating)}
+            <blockquote class="review-text"><p>${esc(r.text)}</p></blockquote>
+            <button type="button" class="review-more" aria-expanded="false" hidden>Read more</button>
+            <footer class="review-author">
+              <span class="review-avatar" aria-hidden="true">${esc(r.name[0])}</span>
+              <span><strong>${esc(r.name)}</strong><small>${month(r.date)}</small></span>
+              <span class="review-src review-src--${r.source}" title="Review on ${r.source === "angi" ? "Angi" : "Thumbtack"}">${r.source === "angi" ? "A" : "T"}</span>
+            </footer>
+          </li>`
+    )
+    .join("\n");
+  return `<div class="reviews-head">
+          <div class="reviews-title reveal">
+            <p class="eyebrow eyebrow--light">Reviews</p>
+            <h2>What our customers say</h2>
+          </div>
+          <div class="rating-summary reveal">
+            <p class="rating-score">${summary.rating.toFixed(1)}</p>
+            <div>
+              ${stars(5)}
+              <p class="rating-count">Based on ${summary.count} reviews</p>
+            </div>
+          </div>
+          <div class="rating-sources reveal">
+            ${sources}
+          </div>
+        </div>
+        <div class="reviews-carousel" data-carousel>
+          <ul class="review-track" tabindex="0" aria-label="Customer reviews">
+${cards}
+          </ul>
+          <div class="review-nav">
+            <button type="button" class="review-arrow" data-dir="-1" aria-label="Previous reviews"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M9.9 17.1 1.4 9l8.5-8.1M1.4 9H43"/></svg></button>
+            <button type="button" class="review-arrow" data-dir="1" aria-label="More reviews"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="m34.1.9 8.5 8.1-8.5 8.1M42.6 9H1"/></svg></button>
+          </div>
+        </div>`;
+}
+
 function render(page, body) {
   let html = read("layout.html").replace("{{content}}", body);
   html = includePartials(html);
   html = html
     .replace(/\{\{gallery:(\w+):([^}]+)\}\}/g, (_, folder, label) => gallery(folder, label))
     .replace("{{portfolio}}", portfolio)
+    .replace("{{reviews}}", reviews)
     .replace("{{schema}}", () => schemaFor(page))
     .replaceAll("{{title}}", escapeAttr(page.title))
     .replaceAll("{{description}}", escapeAttr(page.description))
